@@ -23,23 +23,26 @@ function VerifyOtpContent() {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const handleChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      // Paste handling
-      const digits = value.slice(0, 6).split('');
-      const newOtp = [...otp];
+    // Check for 6-digit paste
+    const cleaned = value.replace(/\D/g, '');
+    if (cleaned.length >= 6) {
+      const digits = cleaned.slice(0, 6).split('');
+      const newOtp = ['', '', '', '', '', ''];
       digits.forEach((d, i) => {
-        if (i < 6) newOtp[i] = d;
+        newOtp[i] = d;
       });
       setOtp(newOtp);
-      inputRefs.current[Math.min(digits.length, 5)]?.focus();
+      inputRefs.current[5]?.focus();
       return;
     }
 
+    // Normal typing: extract the latest entered character
+    const char = value.slice(-1);
     const newOtp = [...otp];
-    newOtp[index] = value;
+    newOtp[index] = char;
     setOtp(newOtp);
 
-    if (value && index < 5) {
+    if (char && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
