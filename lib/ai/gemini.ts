@@ -106,20 +106,18 @@ export async function askAiAdvisor(
 
   const candidateModels = [
     'gemini-2.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-flash-latest',
-    'gemini-1.5-pro',
-    'gemini-pro',
+    'gemini-flash-latest',
+    'gemini-2.5-pro',
+    'gemini-pro-latest',
   ];
+
+  const fullPrompt = `${systemContext}\n\nUser Question: ${question}`;
 
   let lastErr: Error | null = null;
   for (const modelName of candidateModels) {
     try {
       const model = genAI.getGenerativeModel({ model: modelName });
-      const result = await model.generateContent([
-        { text: systemContext },
-        { text: `User Question: ${question}` },
-      ]);
+      const result = await model.generateContent(fullPrompt);
       return result.response.text();
     } catch (err) {
       lastErr = err as Error;
