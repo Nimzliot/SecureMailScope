@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import FormattedAiMessage from './FormattedAiMessage';
 import {
   X,
   Send,
@@ -364,49 +365,69 @@ export default function FloatingAiChat() {
             flexDirection: 'column',
             gap: '12px'
           }}>
-            {messages.map((m) => (
+            {messages.map((m, idx) => (
               <div
                 key={m.id}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  alignItems: m.role === 'user' ? 'flex-end' : 'flex-start'
+                  alignItems: m.role === 'user' ? 'flex-end' : 'flex-start',
+                  animation: 'fadeIn 0.25s ease-out',
                 }}
               >
                 {m.role === 'ai' && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px', marginLeft: '2px' }}>
-                    <Sparkles size={11} color="#a78bfa" />
-                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#a78bfa' }}>AI Assistant</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px', marginLeft: '2px' }}>
+                    <Sparkles size={12} color="#a78bfa" />
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#a78bfa', letterSpacing: '0.02em' }}>Gemini AI Assistant</span>
                   </div>
                 )}
                 <div
                   style={{
                     maxWidth: '88%',
-                    padding: '10px 14px',
-                    borderRadius: m.role === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
+                    padding: '12px 15px',
+                    borderRadius: m.role === 'user' ? '16px 16px 2px 16px' : '16px 16px 16px 2px',
                     background: m.role === 'user'
                       ? 'linear-gradient(135deg, #6366f1, #4f46e5)'
-                      : 'rgba(30, 41, 59, 0.9)',
-                    border: m.role === 'user' ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
+                      : 'rgba(26, 35, 53, 0.95)',
+                    border: m.role === 'user' ? 'none' : '1px solid rgba(124, 58, 237, 0.25)',
                     color: '#f8fafc',
-                    fontSize: '12.5px',
+                    fontSize: '13px',
                     lineHeight: '1.6',
-                    whiteSpace: 'pre-wrap',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.25)'
+                    boxShadow: m.role === 'user' ? '0 4px 14px rgba(99, 102, 241, 0.3)' : '0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
                   }}
                 >
-                  {m.content}
+                  {m.role === 'ai' ? (
+                    <FormattedAiMessage content={m.content} isNew={idx === messages.length - 1} />
+                  ) : (
+                    <div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div>
+                  )}
                 </div>
-                <span style={{ fontSize: '9.5px', color: '#64748b', marginTop: '3px', padding: '0 4px' }}>
+                <span style={{ fontSize: '9.5px', color: '#64748b', marginTop: '4px', padding: '0 4px' }}>
                   {m.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
             ))}
 
             {loading && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', background: 'rgba(30, 41, 59, 0.6)', borderRadius: '10px', width: 'fit-content' }}>
-                <Loader2 size={14} className="animate-spin-slow" color="#a78bfa" />
-                <span style={{ fontSize: '12px', color: '#94a3b8' }}>Querying assessments & analyzing...</span>
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '10px 16px',
+                background: 'rgba(26, 35, 53, 0.85)',
+                border: '1px solid rgba(6, 182, 212, 0.3)',
+                borderRadius: '16px 16px 16px 2px',
+                width: 'fit-content',
+                boxShadow: '0 4px 15px rgba(6, 182, 212, 0.15)',
+              }}>
+                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#06b6d4', animation: 'bounce 1s infinite 0s', boxShadow: '0 0 6px #06b6d4' }} />
+                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#8b5cf6', animation: 'bounce 1s infinite 0.2s', boxShadow: '0 0 6px #8b5cf6' }} />
+                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#3b82f6', animation: 'bounce 1s infinite 0.4s', boxShadow: '0 0 6px #3b82f6' }} />
+                </div>
+                <span style={{ fontSize: '12px', color: '#38bdf8', fontWeight: 600, letterSpacing: '0.02em' }}>
+                  Gemini AI is analyzing portfolio & generating response...
+                </span>
               </div>
             )}
             <div ref={messagesEndRef} />

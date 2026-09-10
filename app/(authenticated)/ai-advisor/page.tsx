@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import FormattedAiMessage from '@/components/ai/FormattedAiMessage';
 import {
   Bot,
   Send,
@@ -260,10 +261,15 @@ function AIAdvisorContent() {
             </div>
           )}
 
-          {messages.map(message => (
+          {messages.map((message, idx) => (
             <div
               key={message.id}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: message.role === 'user' ? 'flex-end' : 'flex-start' }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: message.role === 'user' ? 'flex-end' : 'flex-start',
+                animation: 'fadeIn 0.25s ease-out',
+              }}
             >
               {message.role === 'ai' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', marginLeft: '4px' }}>
@@ -271,11 +277,15 @@ function AIAdvisorContent() {
                   <span style={{ fontSize: '11px', color: '#a78bfa', fontWeight: 600 }}>Gemini AI Security Assistant</span>
                 </div>
               )}
-              <div className={`chat-bubble chat-bubble-${message.role}`} style={{ maxWidth: '85%' }}>
-                <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '13.5px' }}>
-                  {message.content}
-                </div>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px', textAlign: 'right' }}>
+              <div className={`chat-bubble chat-bubble-${message.role}`} style={{ maxWidth: '85%', padding: '14px 18px' }}>
+                {message.role === 'ai' ? (
+                  <FormattedAiMessage content={message.content} isNew={idx === messages.length - 1} />
+                ) : (
+                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, fontSize: '13.5px' }}>
+                    {message.content}
+                  </div>
+                )}
+                <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '8px', textAlign: 'right' }}>
                   {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
@@ -283,9 +293,25 @@ function AIAdvisorContent() {
           ))}
 
           {loading && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', background: 'rgba(30,41,59,0.4)', borderRadius: '8px', width: 'fit-content' }}>
-              <Loader2 size={15} color="#a78bfa" className="animate-spin-slow" />
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Gemini AI is analyzing your portfolio & scan results...</span>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 16px',
+              background: 'rgba(30, 41, 59, 0.6)',
+              border: '1px solid rgba(6, 182, 212, 0.3)',
+              borderRadius: '16px 16px 16px 2px',
+              width: 'fit-content',
+              boxShadow: '0 4px 15px rgba(6, 182, 212, 0.15)',
+            }}>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#06b6d4', animation: 'bounce 1s infinite 0s', boxShadow: '0 0 6px #06b6d4' }} />
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#8b5cf6', animation: 'bounce 1s infinite 0.2s', boxShadow: '0 0 6px #8b5cf6' }} />
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#3b82f6', animation: 'bounce 1s infinite 0.4s', boxShadow: '0 0 6px #3b82f6' }} />
+              </div>
+              <span style={{ fontSize: '13px', color: '#38bdf8', fontWeight: 600 }}>
+                Gemini AI is analyzing your portfolio & scan results...
+              </span>
             </div>
           )}
           <div ref={messagesEndRef} />
