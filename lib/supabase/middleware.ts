@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const publicPaths = ['/login', '/register', '/auth/callback'];
+  const publicPaths = ['/login', '/register', '/verify-otp', '/forgot-password', '/reset-password', '/auth/callback'];
   const isPublicPath = publicPaths.some((p) => pathname.startsWith(p));
 
   if (!user && !isPublicPath) {
