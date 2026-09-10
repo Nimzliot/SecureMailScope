@@ -35,7 +35,7 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -43,22 +43,28 @@ export default function RegisterPage() {
       },
     });
 
-    if (error) {
-      setError(error.message);
+    if (signUpError) {
+      setError(signUpError.message);
       setLoading(false);
       return;
     }
 
-    setSuccess(true);
     setLoading(false);
 
-    // Try immediate login
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-    if (!loginError) {
-      router.push('/dashboard');
-      router.refresh();
+    // If active session exists (auto-confirm), go straight to dashboard
+    if (signUpData.session) {
+      setSuccess(true);
+      setTimeout(() => {
+        router.push('/dashboard');
+        router.refresh();
+      }, 1000);
+      return;
     }
+
+    // If OTP confirmation is required, redirect to /verify-otp
+    router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
   };
+
 
   if (success) {
     return (
