@@ -40,40 +40,29 @@ export default function RegisterPage() {
       password,
       options: {
         data: { name },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
     if (signUpError) {
-      // If user account was created but email transport failed (e.g. rate limit or SMTP port),
-      // allow user to proceed to verification/login cleanly
-      if (signUpError.message.toLowerCase().includes('confirmation email') || signUpError.message.toLowerCase().includes('email')) {
-        setSuccess(true);
-        setTimeout(() => {
-          router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
-        }, 1200);
-        return;
-      }
-
       setError(signUpError.message);
       setLoading(false);
       return;
     }
 
+    // Attempt instant auto-login immediately after sign up
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+
     setLoading(false);
+    setSuccess(true);
 
-    // If active session exists (auto-confirm), go straight to dashboard
-    if (signUpData.session) {
-      setSuccess(true);
-      setTimeout(() => {
+    setTimeout(() => {
+      if (!signInError || signUpData.session) {
         router.push('/dashboard');
-        router.refresh();
-      }, 1000);
-      return;
-    }
-
-    // If OTP confirmation is required, redirect to /verify-otp
-    router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
+      } else {
+        router.push('/login?registered=true');
+      }
+      router.refresh();
+    }, 1000);
   };
 
 
