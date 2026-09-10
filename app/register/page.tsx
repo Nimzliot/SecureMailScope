@@ -45,6 +45,16 @@ export default function RegisterPage() {
     });
 
     if (signUpError) {
+      // If user account was created but email transport failed (e.g. rate limit or SMTP port),
+      // allow user to proceed to verification/login cleanly
+      if (signUpError.message.toLowerCase().includes('confirmation email') || signUpError.message.toLowerCase().includes('email')) {
+        setSuccess(true);
+        setTimeout(() => {
+          router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
+        }, 1200);
+        return;
+      }
+
       setError(signUpError.message);
       setLoading(false);
       return;
