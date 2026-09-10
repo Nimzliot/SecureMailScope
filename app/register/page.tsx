@@ -40,6 +40,7 @@ export default function RegisterPage() {
       password,
       options: {
         data: { name },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
@@ -49,20 +50,10 @@ export default function RegisterPage() {
       return;
     }
 
-    // Attempt instant auto-login immediately after sign up
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-
     setLoading(false);
-    setSuccess(true);
 
-    setTimeout(() => {
-      if (!signInError || signUpData.session) {
-        router.push('/dashboard');
-      } else {
-        router.push('/login?registered=true');
-      }
-      router.refresh();
-    }, 1000);
+    // Strictly redirect to /verify-otp page for 6-digit OTP code entry
+    router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
   };
 
 
