@@ -117,7 +117,7 @@ export default function LoginPage() {
                       boxShadow: '0 4px 12px rgba(6,182,212,0.3)',
                     }}
                   >
-                    Click here to enter your 6-digit OTP code & confirm →
+                    Click here to enter your 8-digit OTP code & confirm →
                   </Link>
                 </div>
               )}

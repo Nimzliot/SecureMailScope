@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
             Reset Password
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Enter your account email to receive a password reset OTP code
+            Enter your account email to receive an 8-digit password reset OTP code
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export default function ForgotPasswordPage() {
               style={{ width: '100%', padding: '12px' }}
             >
               {loading ? <Loader2 size={16} className="animate-spin-slow" /> : null}
-              {loading ? 'Sending OTP...' : 'Send Reset Code / OTP'}
+              {loading ? 'Sending OTP...' : 'Send 8-Digit Reset Code / OTP'}
             </button>
           </form>
 

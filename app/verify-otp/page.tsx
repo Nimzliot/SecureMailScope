@@ -15,7 +15,7 @@ function VerifyOtpContent() {
   const otpType = (searchParams.get('type') as 'signup' | 'recovery' | 'email') || 'signup';
 
   const [email, setEmail] = useState(initialEmail);
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
@@ -23,16 +23,16 @@ function VerifyOtpContent() {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const handleChange = (index: number, value: string) => {
-    // Check for 6-digit paste
+    // Check for 6 to 8 digit paste
     const cleaned = value.replace(/\D/g, '');
     if (cleaned.length >= 6) {
-      const digits = cleaned.slice(0, 6).split('');
-      const newOtp = ['', '', '', '', '', ''];
+      const digits = cleaned.slice(0, 8).split('');
+      const newOtp = ['', '', '', '', '', '', '', ''];
       digits.forEach((d, i) => {
-        newOtp[i] = d;
+        if (i < 8) newOtp[i] = d;
       });
       setOtp(newOtp);
-      inputRefs.current[5]?.focus();
+      inputRefs.current[Math.min(digits.length - 1, 7)]?.focus();
       return;
     }
 
@@ -42,7 +42,7 @@ function VerifyOtpContent() {
     newOtp[index] = char;
     setOtp(newOtp);
 
-    if (char && index < 5) {
+    if (char && index < 7) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -57,7 +57,7 @@ function VerifyOtpContent() {
     if (e) e.preventDefault();
     const token = otp.join('');
     if (token.length < 6) {
-      setError('Please enter all 6 digits of the OTP code.');
+      setError('Please enter the OTP verification code.');
       return;
     }
 
@@ -127,7 +127,7 @@ function VerifyOtpContent() {
       } else {
         await supabase.auth.resend({ type: 'signup', email });
       }
-      setSuccess('A new 6-digit OTP code has been sent to your email!');
+      setSuccess('A new OTP code has been sent to your email!');
     } catch {
       setError('Failed to resend OTP. Please try again.');
     } finally {
@@ -145,7 +145,7 @@ function VerifyOtpContent() {
       padding: '2rem',
       position: 'relative',
     }}>
-      <div style={{ width: '100%', maxWidth: '440px', position: 'relative', zIndex: 1 }}>
+      <div style={{ width: '100%', maxWidth: '460px', position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{
             display: 'inline-flex',
@@ -164,7 +164,7 @@ function VerifyOtpContent() {
             Verify OTP Code
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            We sent a 6-digit verification code to <strong style={{ color: 'var(--accent-cyan)' }}>{email || 'your email'}</strong>
+            We sent an 8-digit verification code to <strong style={{ color: 'var(--accent-cyan)' }}>{email || 'your email'}</strong>
           </p>
         </div>
 
@@ -224,29 +224,29 @@ function VerifyOtpContent() {
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '10px', textAlign: 'center', letterSpacing: '0.04em' }}>
-                ENTER 6-DIGIT OTP CODE
+                ENTER 8-DIGIT OTP CODE
               </label>
 
-              <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
                 {otp.map((digit, idx) => (
                   <input
                     key={idx}
                     ref={(el) => { inputRefs.current[idx] = el; }}
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
+                    maxLength={8}
                     value={digit}
                     onChange={(e) => handleChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     style={{
-                      width: '46px',
-                      height: '52px',
+                      width: '38px',
+                      height: '48px',
                       textAlign: 'center',
-                      fontSize: '20px',
+                      fontSize: '18px',
                       fontWeight: 800,
                       background: 'rgba(15, 23, 42, 0.9)',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       color: '#f8fafc',
                       outline: 'none',
                     }}
