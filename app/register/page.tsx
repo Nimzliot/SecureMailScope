@@ -45,6 +45,15 @@ export default function RegisterPage() {
     });
 
     if (signUpError) {
+      // Even if email transport warning occurs or user exists, force redirect to /verify-otp
+      if (
+        signUpError.message.toLowerCase().includes('already') ||
+        signUpError.message.toLowerCase().includes('email') ||
+        signUpError.message.toLowerCase().includes('confirmation')
+      ) {
+        router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
+        return;
+      }
       setError(signUpError.message);
       setLoading(false);
       return;
@@ -52,7 +61,7 @@ export default function RegisterPage() {
 
     setLoading(false);
 
-    // Strictly redirect to /verify-otp page for 6-digit OTP code entry
+    // FORCE redirect to /verify-otp page for 6-digit OTP code entry
     router.push(`/verify-otp?email=${encodeURIComponent(email)}&type=signup`);
   };
 
