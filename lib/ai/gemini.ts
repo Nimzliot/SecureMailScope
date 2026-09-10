@@ -92,12 +92,10 @@ export async function askAiAdvisor(
 ): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error('AI Advisor is not configured. GEMINI_API_KEY is missing.');
+    throw new Error('AI Advisor is not configured. GEMINI_API_KEY is missing in .env.local.');
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-
   const systemContext = buildSystemContext(
     selectedAssessment,
     selectedFindings,
@@ -106,10 +104,27 @@ export async function askAiAdvisor(
     portfolio
   );
 
-  const result = await model.generateContent([
-    { text: systemContext },
-    { text: `User Question: ${question}` },
-  ]);
+  const candidateModels = [
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash-latest',
+    'gemini-1.5-pro',
+    'gemini-pro',
+  ];
 
-  return result.response.text();
+  let lastErr: Error | null = null;
+  for (const modelName of candidateModels) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const result = await model.generateContent([
+        { text: systemContext },
+        { text: `User Question: ${question}` },
+      ]);
+      return result.response.text();
+    } catch (err) {
+      lastErr = err as Error;
+    }
+  }
+
+  throw lastErr || new Error('Failed to query Gemini AI model.');
 }
