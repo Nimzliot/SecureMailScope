@@ -62,11 +62,30 @@ function VerifyOtpContent() {
     setLoading(true);
 
     try {
-      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
+      let verifyType: 'signup' | 'recovery' | 'email' = 'signup';
+      if (otpType === 'recovery') verifyType = 'recovery';
+      else if (otpType === 'email') verifyType = 'email';
+
+      let { data, error: verifyErr } = await supabase.auth.verifyOtp({
         email,
         token,
-        type: otpType === 'recovery' ? 'recovery' : 'signup',
+        type: verifyType,
       });
+
+      // Fallback verification for signup/email token variations
+      if (verifyErr && (verifyType === 'signup' || verifyType === 'email')) {
+        const altType = verifyType === 'signup' ? 'email' : 'signup';
+        const fallback = await supabase.auth.verifyOtp({
+          email,
+          token,
+          type: altType,
+        });
+
+        if (!fallback.error) {
+          verifyErr = null;
+          data = fallback.data;
+        }
+      }
 
       if (verifyErr) {
         setError(verifyErr.message || 'Invalid or expired OTP code.');
@@ -74,7 +93,7 @@ function VerifyOtpContent() {
         return;
       }
 
-      setSuccess('OTP verified successfully!');
+      setSuccess('OTP verified successfully! Redirecting...');
       setTimeout(() => {
         if (otpType === 'recovery') {
           router.push('/reset-password');

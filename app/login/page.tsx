@@ -85,9 +85,9 @@ export default function LoginPage() {
           {error && (
             <div style={{
               display: 'flex',
-              alignItems: 'center',
+              flexDirection: 'column',
               gap: 8,
-              padding: '10px 12px',
+              padding: '12px',
               background: 'rgba(239,68,68,0.1)',
               border: '1px solid rgba(239,68,68,0.25)',
               borderRadius: 8,
@@ -95,8 +95,32 @@ export default function LoginPage() {
               fontSize: 13,
               color: '#ef4444',
             }}>
-              <AlertCircle size={14} />
-              {error}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+              {error.toLowerCase().includes('email not confirmed') && (
+                <div style={{ marginTop: 4 }}>
+                  <Link
+                    href={`/verify-otp?email=${encodeURIComponent(email)}&type=signup`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      padding: '8px 14px',
+                      borderRadius: 6,
+                      fontSize: 12,
+                      textDecoration: 'none',
+                      boxShadow: '0 4px 12px rgba(6,182,212,0.3)',
+                    }}
+                  >
+                    Click here to enter your 6-digit OTP code & confirm →
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
